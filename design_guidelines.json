@@ -1,0 +1,110 @@
+{
+  "theme_and_archetype": {
+    "theme": "Light",
+    "archetype": "Archetype 3 (Pastel & Soft) + Luxury Elegance",
+    "description": "Modern minimal Indian wedding planner. Calm, premium, organized, with soft pastels (blush, cream, sage, muted gold) avoiding heavy traditional reds. Designed for mobile."
+  },
+  "typography": {
+    "primary_heading_font": "Cormorant Garamond",
+    "body_ui_font": "Manrope",
+    "rules": [
+      "Do not use Inter, Roboto, Open Sans, Lato, or Syne for headings.",
+      "Headings > 32px must use tracking-tight.",
+      "Labels/Overlines must be uppercase, tiny, wide spacing (tracking-[0.2em])."
+    ],
+    "hierarchy": {
+      "h1": "text-4xl sm:text-5xl font-serif text-[#2C302E] tracking-tight",
+      "h2": "text-2xl sm:text-3xl font-serif text-[#2C302E]",
+      "h3": "text-xl font-sans font-semibold text-[#2C302E]",
+      "body": "text-base font-sans text-[#7B827D]",
+      "label": "text-xs font-sans uppercase tracking-[0.2em] text-[#95A595]"
+    }
+  },
+  "color_palette": {
+    "background": {
+      "main": "bg-[#FDFCF8]",
+      "surface": "bg-white",
+      "surface_muted": "bg-[#F4F1EB]"
+    },
+    "primary": {
+      "main": "bg-[#95A595]",
+      "hover": "hover:bg-[#839383]",
+      "text": "text-[#95A595]"
+    },
+    "accent": {
+      "gold": "text-[#D4AF37]",
+      "gold_bg": "bg-[#F9F6ED]",
+      "blush": "bg-[#F3E3E2]",
+      "blush_text": "text-[#C28C88]"
+    },
+    "text": {
+      "main": "text-[#2C302E]",
+      "muted": "text-[#7B827D]"
+    },
+    "borders": {
+      "soft": "border-[#E8E5DF]",
+      "focus": "focus:ring-[#95A595]"
+    }
+  },
+  "spacing_and_layout": {
+    "philosophy": "Generous Spacing (p-6, p-8). Elements need breathing room to feel premium.",
+    "mobile_first": "Design for mobile screens. If previewing on desktop, use a max-w-md mx-auto container to simulate the mobile app experience.",
+    "cards": "Subtle roundness (rounded-2xl, rounded-3xl), soft diffuse shadows (shadow-[0_8px_30px_rgba(0,0,0,0.04)]). No sharp corners."
+  },
+  "component_rules": {
+    "forms_and_inputs": "Use Shadcn customized for mobile. Height h-14, rounded-xl, subtle border. Do not use native unstyled inputs.",
+    "bottom_sheets": "Use Shadcn Dialog/Drawer as bottom sheets on mobile for adding events/expenses instead of navigating to new pages.",
+    "buttons": "Primary buttons: Sage green background, rounded-full, h-14. Secondary: Soft blush or cream background with text colored accordingly.",
+    "icons": "Use Lucide React, but set stroke-width to 1.5 for a delicate, elegant look.",
+    "navigation": "Bottom tab navigation bar fixed to the bottom with 3 items: Events, Expenses, Checklist."
+  },
+  "media_and_assets": {
+    "empty_states": [
+      {
+        "category": "empty_checklist",
+        "url": "https://static.prod-images.emergentagent.com/jobs/2ee02b9f-4d62-41ef-93f9-bc8cfd0c4cf4/images/6de2cbe1d7e6b93ae9f094ce581049308ce996c45c4b4e03a2452bd96de08dab.png",
+        "description": "Illustration for empty checklist/to-do page"
+      },
+      {
+        "category": "empty_events",
+        "url": "https://static.prod-images.emergentagent.com/jobs/2ee02b9f-4d62-41ef-93f9-bc8cfd0c4cf4/images/0977988fef7e2aab9cd7b15694de6c2fea6b06b340ca9da297f3766f7cda58b5.png",
+        "description": "Illustration for empty events/timeline page"
+      },
+      {
+        "category": "empty_expenses",
+        "url": "https://static.prod-images.emergentagent.com/jobs/2ee02b9f-4d62-41ef-93f9-bc8cfd0c4cf4/images/6878852a6dd999d7e3cacd34d5001f69b0ac0bd5c5b143a8915c840a10b588b7.png",
+        "description": "Illustration for empty budgeting/expenses page"
+      }
+    ],
+    "decorative_images": [
+      {
+        "category": "auth_background",
+        "url": "https://images.pexels.com/photos/32151743/pexels-photo-32151743.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Couple in traditional attire walking through garden - use with bg-black/30 overlay for login screen"
+      },
+      {
+        "category": "event_card_placeholder",
+        "url": "https://images.unsplash.com/photo-1746309135627-8efcc760d0f8?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1MDZ8MHwxfHNlYXJjaHw0fHxwYXN0ZWwlMjBpbmRpYW4lMjB3ZWRkaW5nJTIwZmxvcmFsJTIwZGVjb3JhdGlvbnxlbnwwfHx8fDE3ODAwOTgzNjR8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Pastel flowers on white surface - use as default cover image for events"
+      }
+    ]
+  },
+  "screens_and_flows": {
+    "auth": "Google Login button centered on the screen. Use 'auth_background' image as a full-screen background with a soft gradient or glassmorphism card for the login prompt.",
+    "wedding_selector": "Admin/collaborator page listing accessible weddings. Beautiful pastel-tinted cards. Floating action button to 'Create New Wedding'.",
+    "events_page": "Vertical timeline of events (Haldi, Mehendi, etc.). Cards should display date, time, and venue.",
+    "expenses_page": "Bento grid for metrics (Total Budget vs Spent). Use Recharts for a clean, minimal donut chart of the category breakdown. Currency must be INR (₹).",
+    "checklist_page": "Task list grouped by event. Custom checkboxes (sage green when checked) with a subtle strike-through animation for completed items."
+  },
+  "accessibility_and_testing": {
+    "data_testid_rules": "All interactive and key informational elements MUST include a data-testid attribute (e.g., data-testid='login-button', data-testid='add-expense-submit').",
+    "contrast": "Ensure text over pastel backgrounds meets APCA standards. Do not use pure white text over pale sage; use deep charcoal."
+  },
+  "instructions_to_main_agent": [
+    "Build the application as a mobile-first responsive web app (React + Tailwind + Shadcn).",
+    "Implement 'Emergent-managed Google login' for authentication.",
+    "Strictly adhere to the pastel color palette (sage, blush, cream). Do NOT use standard Shadcn slate/zinc grays.",
+    "ALL media URLs in 'media_and_assets' MUST be used. Ensure empty states utilize the generated illustrations.",
+    "Ensure all monetary values use the INR (₹) symbol."
+  ]
+}
