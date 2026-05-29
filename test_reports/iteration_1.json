@@ -1,0 +1,57 @@
+{
+  "summary": "Backend-only testing for Shaadi Planner. Created pytest suite covering health, auth (Google session exchange + Bearer enforcement), wedding RBAC (admin-only create), invite, member isolation, events/expenses/checklist CRUD, cross-wedding 403 isolation, _id leak audit, and cascade delete. 11/12 tests pass. One real bug found: invite endpoint stores emails lowercased but list query compares case-sensitively against the seeded user's stored email, so users whose stored email contains uppercase characters do not see weddings they were invited to.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "POST /api/weddings/{id}/invite  +  GET /api/weddings",
+        "issue": "Case-sensitivity mismatch: invite lowercases the email before adding to member_emails (server.py:294 `email = body.email.lower()`), but list_weddings (server.py:241) and ensure_wedding_access (server.py:163) match on the user's email as-stored, without lowercasing. If a user's email contains any uppercase character (Google OAuth can return mixed-case display emails, and existing rows from previous logins may already be mixed-case), they will NEVER see weddings they were invited to, and access checks for sub-resources (events/expenses/checklist) will incorrectly 403 them. Fix: normalize emails to lowercase consistently — at user upsert (google_session), in list_weddings query, in ensure_wedding_access membership check, and in invite/remove-member endpoints.",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": [
+      {
+        "endpoint": "All endpoints",
+        "issue": "FastAPI on_event('startup'/'shutdown') is deprecated in newer FastAPI — should migrate to lifespan context manager. Non-blocking."
+      },
+      {
+        "endpoint": "PUT /api/weddings/{id}/events/{event_id} and PUT /api/weddings/{id}/expenses/{expense_id}",
+        "issue": "PUT uses the *Create model which requires all mandatory fields on update (e.g., expense PUT requires category/item/amount). Not a true PATCH. Frontend must send full payload — works but not idiomatic. Checklist PUT is correctly partial."
+      },
+      {
+        "endpoint": "GET /api/weddings",
+        "issue": "Admin sees ALL weddings (query = {}) — by design per spec, but no pagination; could be slow at scale. To-list cap 500 is fine for now."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/conftest.py",
+    "/app/backend/tests/test_shaadi_backend.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Normalize all email comparisons to lowercase. Concretely: (a) in google_session, store user email as `email.lower()`; (b) in list_weddings, query `member_emails: user['email'].lower()`; (c) in ensure_wedding_access, compare `user['email'].lower() in member_emails`; (d) optionally add a one-time migration to lowercase existing users.email and weddings.member_emails.",
+    "Consider switching PUT event/expense endpoints to a partial update model (like ChecklistUpdate) so frontend can patch single fields (e.g., toggle paid without re-sending category/item/amount).",
+    "Migrate deprecated @app.on_event to lifespan handler (FastAPI > 0.95)."
+  ],
+  "critical_code_review_comments": [
+    "Email case-handling inconsistent between write path (invite, lowercases) and read path (list/access checks, raw) — root cause of the failed invite-isolation test.",
+    "Admin pre-seed in startup() only updates role if user exists; does not create a placeholder admin row. Acceptable since first OAuth login creates the row, but worth noting.",
+    "auth_me has a stray unused `user: dict = None` param in the route signature (server.py:222) — harmless but dead code."
+  ],
+  "updated_files": [
+    "/app/backend/tests/conftest.py (new)",
+    "/app/backend/tests/test_shaadi_backend.py (new)"
+  ],
+  "success_rate": {"backend": "91.7% (11/12)", "frontend": "not tested (per request)"},
+  "seed_data_creation": "Seeded admin (devanshusharma105@gmail.com, role=admin) plus two TEST_-prefixed users (member and outsider) with 7-day session tokens directly in MongoDB via conftest fixture. Test weddings prefixed with TEST_ are cleaned up in fixture teardown.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run `pytest /app/backend/tests/test_shaadi_backend.py -v` after the email-case fix. The single failing test `test_invite_and_member_isolation` should pass once invite/list/access-check all lowercase the email comparison. Tests use EXPO_PUBLIC_BACKEND_URL (= https://shaadi-planner-app.preview.emergentagent.com); BASE_URL falls back to that if env not set. Cleanup deletes only TEST_-prefixed records — admin row is preserved.",
+  "rca_of_issue": "RCA — invited-user-cannot-see-wedding bug: 1) Repro: seed user with email containing any uppercase (e.g., 'Foo@example.com'), admin invites 'Foo@example.com' to wedding W. 2) invite endpoint stores 'foo@example.com' in member_emails. 3) GET /api/weddings as that user queries `member_emails: 'Foo@example.com'` — no match → empty list. 4) Same issue affects ensure_wedding_access for sub-resources. Mitigation: lowercase email at both write (already done) AND read sites; also at user upsert in google_session to make the user.email itself canonical."
+}
