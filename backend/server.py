@@ -100,6 +100,7 @@ class Expense(BaseModel):
     category: str
     item: str
     amount: float
+    paid_amount: float = 0
     paid: bool = False
     notes: Optional[str] = ""
     created_at: datetime = Field(default_factory=now_utc)
@@ -110,6 +111,7 @@ class ExpenseCreate(BaseModel):
     category: str
     item: str
     amount: float
+    paid_amount: float = 0
     paid: bool = False
     notes: Optional[str] = ""
 
@@ -465,7 +467,11 @@ async def startup():
     await db.expenses.create_index("wedding_id")
     await db.checklist.create_index("wedding_id")
 
-    # Pre-seed admin (so they have admin even before first login)
+    # Backfill paid_amount on existing expenses for partial-payment feature
+    await db.expenses.update_many({"paid_amount": {"$exists": False}, "paid": True}, [{"$set": {"paid_amount": "$amount"}}])
+    await db.expenses.update_many({"paid_amount": {"$exists": False}, "paid": {"$ne": True}}, {"$set": {"paid_amount": 0}})
+
+    # Pre-seed admin
     for admin_email in ADMIN_EMAILS:
         existing = await db.users.find_one({"email": admin_email})
         if existing:
