@@ -20,13 +20,16 @@ export default function MembersScreen() {
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
+    if (!weddingId) return;
     try {
       const data = await api<{ wedding: Wedding }>(`/weddings/${weddingId}`);
       setWedding(data.wedding);
+    } catch (e) {
+      console.warn("Load members failed", e);
     } finally { setLoading(false); }
   }, [weddingId]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { if (weddingId) load(); }, [load, weddingId]);
 
   const invite = async () => {
     const trimmed = email.trim().toLowerCase();

@@ -3,7 +3,7 @@ import {
   View, Text, StyleSheet, TouchableOpacity, FlatList, Modal, TextInput,
   KeyboardAvoidingView, Platform, ActivityIndicator, Alert, Image, ScrollView, RefreshControl,
 } from "react-native";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useGlobalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/src/api/client";
 import { colors } from "@/src/theme/colors";
@@ -17,7 +17,9 @@ const formatINR = (n: number) =>
   "₹" + Math.round(n).toLocaleString("en-IN");
 
 export default function ExpensesScreen() {
-  const { id: weddingId } = useLocalSearchParams<{ id: string }>();
+  const local = useLocalSearchParams<{ id: string }>();
+  const global = useGlobalSearchParams<{ id: string }>();
+  const weddingId = local.id || global.id;
   const [events, setEvents] = useState<Event[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loading, setLoading] = useState(true);
@@ -27,6 +29,7 @@ export default function ExpensesScreen() {
   const [filterEventId, setFilterEventId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    if (!weddingId) return;
     try {
       const [ev, ex] = await Promise.all([
         api<{ events: Event[] }>(`/weddings/${weddingId}/events`),
@@ -34,10 +37,12 @@ export default function ExpensesScreen() {
       ]);
       setEvents(ev.events);
       setExpenses(ex.expenses);
+    } catch (e) {
+      console.warn("Load expenses failed", e);
     } finally { setLoading(false); setRefreshing(false); }
   }, [weddingId]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { if (weddingId) load(); }, [load, weddingId]);
 
   const filtered = useMemo(
     () => filterEventId ? expenses.filter((e) => e.event_id === filterEventId) : expenses,

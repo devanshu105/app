@@ -16,7 +16,9 @@ export default function WeddingLayout() {
 
   useEffect(() => {
     if (!id) return;
-    api<{ wedding: Wedding }>(`/weddings/${id}`).then((d) => setWedding(d.wedding)).catch(() => {});
+    api<{ wedding: Wedding }>(`/weddings/${id}`)
+      .then((d) => setWedding(d.wedding))
+      .catch((e) => { console.warn("Wedding header load failed", e); });
   }, [id]);
 
   return (

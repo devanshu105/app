@@ -3,7 +3,7 @@ import {
   View, Text, StyleSheet, TouchableOpacity, FlatList, Modal, TextInput,
   KeyboardAvoidingView, Platform, ActivityIndicator, Alert, Image, RefreshControl,
 } from "react-native";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useGlobalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/src/api/client";
 import { colors, eventPalette } from "@/src/theme/colors";
@@ -13,7 +13,9 @@ type Event = {
 };
 
 export default function EventsScreen() {
-  const { id: weddingId } = useLocalSearchParams<{ id: string }>();
+  const local = useLocalSearchParams<{ id: string }>();
+  const global = useGlobalSearchParams<{ id: string }>();
+  const weddingId = local.id || global.id;
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -21,13 +23,16 @@ export default function EventsScreen() {
   const [editing, setEditing] = useState<Event | null>(null);
 
   const load = useCallback(async () => {
+    if (!weddingId) return;
     try {
       const data = await api<{ events: Event[] }>(`/weddings/${weddingId}/events`);
       setEvents(data.events);
+    } catch (e) {
+      console.warn("Load events failed", e);
     } finally { setLoading(false); setRefreshing(false); }
   }, [weddingId]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { if (weddingId) load(); }, [load, weddingId]);
 
   const remove = (item: Event) => {
     Alert.alert("Delete event?", item.name, [

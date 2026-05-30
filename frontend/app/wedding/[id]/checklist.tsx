@@ -3,7 +3,7 @@ import {
   View, Text, StyleSheet, TouchableOpacity, FlatList, Modal, TextInput,
   KeyboardAvoidingView, Platform, ActivityIndicator, Alert, Image, ScrollView, RefreshControl,
 } from "react-native";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useGlobalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/src/api/client";
 import { colors } from "@/src/theme/colors";
@@ -12,7 +12,9 @@ type Event = { id: string; name: string; color?: string };
 type Item = { id: string; event_id?: string | null; title: string; done: boolean; assignee?: string };
 
 export default function ChecklistScreen() {
-  const { id: weddingId } = useLocalSearchParams<{ id: string }>();
+  const local = useLocalSearchParams<{ id: string }>();
+  const global = useGlobalSearchParams<{ id: string }>();
+  const weddingId = local.id || global.id;
   const [events, setEvents] = useState<Event[]>([]);
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
@@ -21,6 +23,7 @@ export default function ChecklistScreen() {
   const [filterEventId, setFilterEventId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    if (!weddingId) return;
     try {
       const [ev, it] = await Promise.all([
         api<{ events: Event[] }>(`/weddings/${weddingId}/events`),
@@ -28,10 +31,12 @@ export default function ChecklistScreen() {
       ]);
       setEvents(ev.events);
       setItems(it.items);
+    } catch (e) {
+      console.warn("Load checklist failed", e);
     } finally { setLoading(false); setRefreshing(false); }
   }, [weddingId]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { if (weddingId) load(); }, [load, weddingId]);
 
   const filtered = useMemo(
     () => filterEventId ? items.filter((i) => i.event_id === filterEventId) : items,

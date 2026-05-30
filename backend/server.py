@@ -159,8 +159,10 @@ async def ensure_wedding_access(wedding_id: str, user: dict) -> dict:
     wedding = await db.weddings.find_one({"id": wedding_id}, {"_id": 0})
     if not wedding:
         raise HTTPException(status_code=404, detail="Wedding not found")
+    user_email = (user.get("email") or "").lower()
+    member_emails = [m.lower() for m in wedding.get("member_emails", [])]
     if (wedding["owner_id"] != user["user_id"]
-            and user["email"] not in wedding.get("member_emails", [])
+            and user_email not in member_emails
             and user.get("role") != "admin"):
         raise HTTPException(status_code=403, detail="Access denied")
     return wedding
@@ -236,9 +238,10 @@ async def logout(authorization: Optional[str] = Header(None)):
 @api_router.get("/weddings")
 async def list_weddings(authorization: Optional[str] = Header(None)):
     user = await get_current_user(authorization)
+    user_email = (user.get("email") or "").lower()
     query = {"$or": [
         {"owner_id": user["user_id"]},
-        {"member_emails": user["email"]},
+        {"member_emails": {"$in": [user_email, user.get("email")]}},
     ]}
     if user.get("role") == "admin":
         query = {}
@@ -259,7 +262,7 @@ async def create_wedding(body: WeddingCreate, authorization: Optional[str] = Hea
         wedding_date=body.wedding_date,
         location=body.location or "",
         owner_id=user["user_id"],
-        member_emails=[user["email"]],
+        member_emails=[(user.get("email") or "").lower()],
     )
     await db.weddings.insert_one(wedding.model_dump())
     return {"wedding": wedding.model_dump()}
